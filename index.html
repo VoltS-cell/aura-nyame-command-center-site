@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aura Nyame — Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --olive:#2C3E2B;
+    --sage:#6B8E23;
+    --cream:#FDFBF7;
+    --charcoal:#1C1C1C;
+    --sage-soft: rgba(107,142,35,0.12);
+    --olive-soft: rgba(44,62,43,0.06);
+    --line: rgba(28,28,28,0.10);
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--cream); color:var(--charcoal);
+    font-family:var(--sans); font-weight:400;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background: var(--sage-soft); }
+
+  /* ---------- Header / hero ---------- */
+  .hero{
+    position:relative; padding:56px 32px 40px; text-align:center;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+  }
+  .leaf-mark{
+    width:34px; height:34px; margin:0 auto 18px; opacity:0.85;
+  }
+  .hero .eyebrow{
+    font-size:11px; letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--sage); font-weight:600; margin-bottom:10px;
+  }
+  .hero h1{
+    font-family:var(--serif); font-weight:700; font-size:clamp(32px,5vw,50px);
+    color:var(--olive); margin:0 0 10px; letter-spacing:-0.01em;
+  }
+  .hero p.sub{
+    font-size:15px; color:rgba(28,28,28,0.62); max-width:520px; margin:0 auto;
+    font-weight:300; line-height:1.6;
+  }
+  .cycle-strip{
+    display:flex; justify-content:center; gap:0; margin-top:30px; flex-wrap:wrap;
+  }
+  .cycle-strip .phase{
+    padding:8px 18px; font-size:11.5px; letter-spacing:0.03em; color:rgba(28,28,28,0.5);
+    border-right:1px solid var(--line); font-weight:500;
+  }
+  .cycle-strip .phase:last-child{border-right:none;}
+  .cycle-strip .phase b{color:var(--olive); font-weight:600;}
+
+  /* ---------- Tabs ---------- */
+  .tabbar{
+    position:sticky; top:0; z-index:10; background:var(--cream);
+    display:flex; overflow-x:auto; border-bottom:1px solid var(--line);
+    padding:0 20px;
+  }
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto; padding:16px 18px; font-size:13px; font-weight:600;
+    color:rgba(28,28,28,0.45); cursor:pointer; white-space:nowrap;
+    border-bottom:2px solid transparent; transition:color .15s ease, border-color .15s ease;
+    letter-spacing:0.01em;
+  }
+  .tab:hover{ color:var(--olive); }
+  .tab.active{ color:var(--olive); border-bottom-color:var(--sage); }
+
+  main{ max-width:980px; margin:0 auto; padding:40px 24px 100px; }
+  .panel{ display:none; animation:fade .25s ease; }
+  .panel.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+  h2.section-title{
+    font-family:var(--serif); font-size:26px; color:var(--olive); font-weight:600;
+    margin:0 0 6px;
+  }
+  p.section-note{
+    font-size:13.5px; color:rgba(28,28,28,0.55); margin:0 0 28px; font-weight:300; max-width:640px;
+  }
+
+  /* ---------- Cards / grid ---------- */
+  .grid{ display:grid; gap:14px; }
+  .grid.cols-2{ grid-template-columns:1fr 1fr; }
+  .grid.cols-3{ grid-template-columns:repeat(3,1fr); }
+  @media (max-width:700px){ .grid.cols-2, .grid.cols-3{ grid-template-columns:1fr; } }
+
+  .card{
+    background:#fff; border:1px solid var(--line); border-radius:4px;
+    padding:20px 22px;
+  }
+  .card h3{
+    font-family:var(--serif); font-size:16px; color:var(--olive); margin:0 0 8px; font-weight:600;
+  }
+  .card p{ font-size:13.5px; line-height:1.65; color:rgba(28,28,28,0.72); margin:0; font-weight:400;}
+  .card .tag{
+    display:inline-block; font-size:10.5px; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--sage); font-weight:600; margin-bottom:10px;
+  }
+
+  .stat-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom:26px; }
+  .stat{
+    flex:1; min-width:130px; background:var(--olive); color:var(--cream);
+    border-radius:4px; padding:18px 18px 16px;
+  }
+  .stat .num{ font-family:var(--serif); font-size:28px; font-weight:700; line-height:1; }
+  .stat .lbl{ font-size:10.5px; letter-spacing:0.05em; text-transform:uppercase; opacity:0.72; margin-top:6px; font-weight:500;}
+  .stat.alt{ background:var(--sage); }
+  .stat.pale{ background:var(--olive-soft); color:var(--olive); }
+  .stat.pale .lbl{ color:rgba(44,62,43,0.65); }
+
+  .divider{ height:1px; background:var(--line); margin:30px 0; }
+
+  /* ---------- Checklist ---------- */
+  .checklist{ list-style:none; margin:0; padding:0; }
+  .checklist li{
+    display:flex; align-items:flex-start; gap:12px; padding:13px 0;
+    border-bottom:1px solid var(--line); font-size:13.5px; cursor:pointer;
+  }
+  .checklist li:last-child{ border-bottom:none; }
+  .checkbox{
+    width:18px; height:18px; border:1.5px solid var(--sage); border-radius:3px; flex:0 0 18px; margin-top:1px;
+    display:flex; align-items:center; justify-content:center; transition:background .15s ease;
+  }
+  .checkbox svg{ width:11px; height:11px; opacity:0; transition:opacity .15s ease; }
+  li.done .checkbox{ background:var(--sage); }
+  li.done .checkbox svg{ opacity:1; }
+  li.done .task{ color:rgba(28,28,28,0.4); text-decoration:line-through; }
+  .task b{ font-weight:600; color:var(--charcoal); }
+  li.done .task b{ color:inherit; }
+  .progress-track{
+    height:5px; background:var(--olive-soft); border-radius:3px; overflow:hidden; margin:4px 0 22px;
+  }
+  .progress-fill{ height:100%; background:var(--sage); width:0%; transition:width .3s ease; }
+  .progress-label{ font-size:12px; color:rgba(28,28,28,0.55); margin-bottom:6px; display:flex; justify-content:space-between; }
+
+  /* ---------- Timeline ---------- */
+  .timeline{ position:relative; padding-left:26px; }
+  .timeline::before{ content:''; position:absolute; left:6px; top:6px; bottom:6px; width:1px; background:var(--line); }
+  .t-item{ position:relative; padding-bottom:30px; }
+  .t-item:last-child{ padding-bottom:0; }
+  .t-item::before{
+    content:''; position:absolute; left:-26px; top:3px; width:9px; height:9px; border-radius:50%;
+    background:var(--sage); border:2px solid var(--cream); outline:1px solid var(--sage);
+  }
+  .t-item .months{ font-size:11px; letter-spacing:0.05em; text-transform:uppercase; color:var(--sage); font-weight:600; margin-bottom:4px;}
+  .t-item h4{ font-family:var(--serif); font-size:17px; color:var(--olive); margin:0 0 6px; font-weight:600; }
+  .t-item p{ font-size:13.5px; color:rgba(28,28,28,0.7); line-height:1.65; margin:0; }
+  .t-item .rev{ display:inline-block; margin-top:8px; font-size:12.5px; font-weight:600; color:var(--olive); background:var(--sage-soft); padding:4px 10px; border-radius:20px; }
+
+  /* ---------- Weekly schedule ---------- */
+  .week-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+  @media (max-width:760px){ .week-grid{ grid-template-columns:repeat(2,1fr); } }
+  .day-card{ background:#fff; border:1px solid var(--line); border-radius:4px; padding:14px 12px; min-height:150px; }
+  .day-card.rest{ background:var(--olive-soft); }
+  .day-card .day-name{ font-size:12px; font-weight:700; color:var(--olive); text-transform:uppercase; letter-spacing:0.04em; margin-bottom:8px; }
+  .day-card .day-body{ font-size:12px; line-height:1.55; color:rgba(28,28,28,0.68); font-weight:400; }
+  .day-card .day-body em{ font-style:normal; color:var(--sage); font-weight:600; }
+
+  /* ---------- Formulation bars ---------- */
+  .formula-row{ margin-bottom:14px; }
+  .formula-head{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px; }
+  .formula-head b{ font-weight:600; }
+  .formula-head span.pct{ color:var(--sage); font-weight:700; }
+  .formula-bar{ height:8px; background:var(--olive-soft); border-radius:4px; overflow:hidden; }
+  .formula-bar > div{ height:100%; background:var(--olive); }
+  .formula-note{ font-size:12px; color:rgba(28,28,28,0.55); margin-top:4px; font-weight:300; }
+
+  /* ---------- Scripts accordion ---------- */
+  .accordion-item{ border-bottom:1px solid var(--line); }
+  .accordion-head{
+    display:flex; justify-content:space-between; align-items:center; padding:16px 2px;
+    cursor:pointer; font-size:14px; font-weight:600; color:var(--olive);
+  }
+  .accordion-head .chevron{ transition:transform .2s ease; color:var(--sage); font-size:12px; }
+  .accordion-item.open .chevron{ transform:rotate(180deg); }
+  .accordion-body{ max-height:0; overflow:hidden; transition:max-height .25s ease; }
+  .accordion-item.open .accordion-body{ max-height:300px; }
+  .accordion-body-inner{ padding:0 2px 18px; font-size:13px; color:rgba(28,28,28,0.7); line-height:1.7; white-space:pre-line; }
+
+  footer{ text-align:center; padding:30px; font-size:11.5px; color:rgba(28,28,28,0.4); border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <svg class="leaf-mark" viewBox="0 0 40 40" fill="none">
+    <path d="M20 4C20 4 8 12 8 24C8 32 13.5 36 20 36C26.5 36 32 32 32 24C32 12 20 4 20 4Z" stroke="#6B8E23" stroke-width="1.4"/>
+    <path d="M20 8V33" stroke="#6B8E23" stroke-width="1.2"/>
+  </svg>
+  <div class="eyebrow">Clinical Hair Wellness</div>
+  <h1>Aura Nyame</h1>
+  <p class="sub">The founder's command center — one place to track the formula, the compliance path, the finances, and the twelve-month walk from midwifery shifts to full studio.</p>
+  <div class="cycle-strip">
+    <div class="phase"><b>Mo 1–3</b> Service launch</div>
+    <div class="phase"><b>Mo 4–6</b> Product & compliance</div>
+    <div class="phase"><b>Mo 7–9</b> E-commerce</div>
+    <div class="phase"><b>Mo 10–12</b> Transition</div>
+  </div>
+</div>
+
+<div class="tabbar" id="tabbar">
+  <div class="tab active" data-panel="overview">Overview</div>
+  <div class="tab" data-panel="formula">Formula & Compliance</div>
+  <div class="tab" data-panel="sourcing">Sourcing & Financials</div>
+  <div class="tab" data-panel="timeline">12-Month Path</div>
+  <div class="tab" data-panel="schedule">Weekly Rhythm</div>
+  <div class="tab" data-panel="scripts">Scripts & Templates</div>
+</div>
+
+<main>
+
+  <!-- OVERVIEW -->
+  <section class="panel active" id="overview">
+    <h2 class="section-title">The unfair advantage</h2>
+    <p class="section-note">A registered midwife's clinical authority, paired with premium African botanical sourcing and automated operations — built to run alongside NHS shifts, not against them.</p>
+
+    <div class="grid cols-3" style="margin-bottom:28px;">
+      <div class="card">
+        <span class="tag">Founder</span>
+        <h3>UK-born Ghanaian midwife</h3>
+        <p>Natural hair enthusiast with systemic maintenance practice — the clinical credibility competitors can't manufacture.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Pain point</span>
+        <h3>Postpartum shedding</h3>
+        <p>Telogen effluvium, dry 4C cuticles, and hormonal scalp imbalance in Black women and new mothers.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Structure</span>
+        <h3>Service-first, product-second</h3>
+        <p>Studio treatments fund and validate the product before a wider retail push.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2 class="section-title" style="font-size:20px;">Who Aura Nyame is learning from</h2>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3>Ominira Naturals</h3>
+        <p><b>Educational community.</b> Teaches the biochemical logic of length retention — Aura Nyame's takeaway: a maternal-biology education waitlist.</p>
+      </div>
+      <div class="card">
+        <h3>The Steam Bar</h3>
+        <p><b>Luxury ritual.</b> Positions scalp steaming as skinification-of-hair self-care — Aura Nyame's takeaway: high-margin micro-mist treatments first.</p>
+      </div>
+      <div class="card">
+        <h3>The Doux</h3>
+        <p><b>Bold simplicity.</b> Iconic branding, simple formulas — Aura Nyame's takeaway: one clean hero product, clinically packaged.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMULA & COMPLIANCE -->
+  <section class="panel" id="formula">
+    <h2 class="section-title">Baobab & Rosemary Scalp Wellness Nectar</h2>
+    <p class="section-note">100% anhydrous formulation, 50ml. Water-free means no preservative efficacy testing is required and microbial risk stays low. Batch size below: 1,000g yields 20 bottles.</p>
+
+    <div class="formula-row">
+      <div class="formula-head"><b>Adansonia Digitata (Baobab) Seed Oil</b><span class="pct">90.0%</span></div>
+      <div class="formula-bar"><div style="width:90%"></div></div>
+      <div class="formula-note">900.0g — unrefined carrier oil, mimics natural scalp sebum</div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-head"><b>Ricinus Communis (Castor) Seed Oil</b><span class="pct">8.0%</span></div>
+      <div class="formula-bar"><div style="width:8%"></div></div>
+      <div class="formula-note">80.0g — moisture-occlusive protective layer</div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-head"><b>Rosmarinus Officinalis (Rosemary) Leaf Oil</b><span class="pct">1.5%</span></div>
+      <div class="formula-bar"><div style="width:1.5%"></div></div>
+      <div class="formula-note">15.0g — cineole chemotype, circulation stimulant</div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-head"><b>Tocopherol (Vitamin E)</b><span class="pct">0.5%</span></div>
+      <div class="formula-bar"><div style="width:0.5%"></div></div>
+      <div class="formula-note">5.0g — lipid antioxidant, prevents rancidity</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="grid cols-2" style="margin-bottom:28px;">
+      <div class="card">
+        <h3>3-stage testing protocol</h3>
+        <p><b>1. Stability</b> — 6 weeks at room temp, humid, and cold.<br><b>2. Patch test</b> — 2 drops on 5–10 subjects, 48 hours.<br><b>3. Performance</b> — 30-day trial with 5 treatment clients.</p>
+      </div>
+      <div class="card">
+        <h3>Lab kit needed</h3>
+        <p>0.01g precision scale, borosilicate beakers (500ml/1000ml), stainless stirrers, 70% IPA sanitizer spray.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="font-size:20px;">UK regulatory checklist</h2>
+    <p class="section-note">Tap an item as you clear it.</p>
+    <div class="progress-label"><span>Compliance progress</span><span id="compliance-count">0 / 6</span></div>
+    <div class="progress-track"><div class="progress-fill" id="compliance-fill"></div></div>
+    <ul class="checklist" id="compliance-list">
+      <li><div class="checkbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div><span class="task">Secure <b>SDS and CoA</b> for every raw material from Ghanaian cooperatives</span></li>
+      <li><div class="checkbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div><span class="task">Submit the formula for a <b>Cosmetic Product Safety Report (CPSR)</b> via a certified UK toxicologist</span></li>
+      <li><div class="checkbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div><span class="task">Compile the <b>Product Information File (PIF)</b> on a secure drive</span></li>
+      <li><div class="checkbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div><span class="task">Log the product on the <b>SCPN portal</b></span></li>
+      <li><div class="checkbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div><span class="task">Format labels — INCI names, <b>50ml ℮</b>, UK business address, 12M PAO icon</span></li>
+      <li><div class="checkbox"><svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round"/></svg></div><span class="task">Register the trademark with the <b>UK IPO</b> — Classes 3 & 44 (£170)</span></li>
+    </ul>
+  </section>
+
+  <!-- SOURCING & FINANCIALS -->
+  <section class="panel" id="sourcing">
+    <h2 class="section-title">Unit economics</h2>
+    <p class="section-note">Cost of goods sold vs. retail, per 50ml bottle.</p>
+    <div class="stat-row">
+      <div class="stat pale"><div class="num">£3.75</div><div class="lbl">COGS per bottle</div></div>
+      <div class="stat"><div class="num">£25.00</div><div class="lbl">Retail price</div></div>
+      <div class="stat alt"><div class="num">85%</div><div class="lbl">Gross margin</div></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="grid cols-2" style="margin-bottom:28px;">
+      <div class="card">
+        <h3>Contract manufacturing</h3>
+        <p><b>Skin & Hair Manufacturing Hub (SHMH), UK</b> — full-service OEM/ODM under GMP: compounding, machine-filling, compliance handled in one facility.</p>
+      </div>
+      <div class="card">
+        <h3>China-to-UK sourcing</h3>
+        <p>Amber glass bottles with bamboo droppers via 1688/Alibaba, plus a micro-mist salon steamer — shipped DDP air freight so duties are prepaid before arrival.</p>
+      </div>
+    </div>
+
+    <h2 class="section-title" style="font-size:20px;">Sourcing QC matrix</h2>
+    <div class="grid cols-2" style="margin-bottom:28px;">
+      <div class="card"><h3>Thread test</h3><p>Fill, cap, invert on tissue for 48 hours — zero weeping allowed.</p></div>
+      <div class="card"><h3>Suction test</h3><p>Bamboo pipette must draw 0.5–1.0ml in a single stroke.</p></div>
+      <div class="card"><h3>Warp test</h3><p>Submerge cap in warm water 2 hours — check for splitting from the plastic liner.</p></div>
+      <div class="card"><h3>UV density</h3><p>Flashlight test to confirm the glass tint blocks light degradation.</p></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h2 class="section-title" style="font-size:20px;">Launch budget — £1,080 total</h2>
+    <div class="grid cols-2">
+      <div class="card"><h3>£480</h3><p>Pilot production run, ~100 units filled at SHMH</p></div>
+      <div class="card"><h3>£170</h3><p>Micro-mist steamer unit</p></div>
+      <div class="card"><h3>£120</h3><p>DDP air freight + customs clearance</p></div>
+      <div class="card"><h3>£170</h3><p>UK IPO trademark registration</p></div>
+      <div class="card"><h3>£90</h3><p>1-year public liability insurance</p></div>
+      <div class="card"><h3>£50</h3><p>SCPN portal setup & verification</p></div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="panel" id="timeline">
+    <h2 class="section-title">Twelve months, midwife to founder</h2>
+    <p class="section-note">Each phase is funded by the one before it — no outside capital required to reach full launch.</p>
+    <div class="timeline">
+      <div class="t-item">
+        <div class="months">Months 1–3</div>
+        <h4>Service launch</h4>
+        <p>Run "Maternal Scalp Detox & Steam Therapy" from a home studio or mobile setup on days off, £85 per 90-minute session. Five clients a week at ~90% net margin.</p>
+        <span class="rev">£1,700/month</span>
+      </div>
+      <div class="t-item">
+        <div class="months">Months 4–6</div>
+        <h4>Product & compliance</h4>
+        <p>Use service clients to validate the Scalp Nectar formula. Order custom packaging from China, run the SHMH manufacturing batch, and secure the UK CPSR.</p>
+      </div>
+      <div class="t-item">
+        <div class="months">Months 7–9</div>
+        <h4>E-commerce launch</h4>
+        <p>Open a Shopify / TikTok Shop UK storefront. Upsell every service client a £25 bottle. Install Klaviyo replenishment flows. Target 100 bottle sales + 20 treatments monthly.</p>
+        <span class="rev">£4,200/month</span>
+      </div>
+      <div class="t-item">
+        <div class="months">Months 10–12</div>
+        <h4>Transition</h4>
+        <p>Move NHS midwifery hours to part-time or a casual bank/locum rota. Redirect peak creative hours into marketing, content, and community growth.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section class="panel" id="schedule">
+    <h2 class="section-title">The weekly rhythm</h2>
+    <p class="section-note">Three protected NHS shifts, one admin day, two studio days, one full reset.</p>
+    <div class="week-grid">
+      <div class="day-card"><div class="day-name">Mon</div><div class="day-body">NHS midwifery shift.<br><em>No hair bookings.</em> GlossGenius/Fresha runs intake and £25 deposits automatically.</div></div>
+      <div class="day-card"><div class="day-name">Tue</div><div class="day-body">NHS midwifery shift.<br><em>No hair bookings.</em> Automation continues in the background.</div></div>
+      <div class="day-card"><div class="day-name">Wed</div><div class="day-body">NHS midwifery shift.<br><em>No hair bookings.</em> Pure focus on healthcare delivery.</div></div>
+      <div class="day-card"><div class="day-name">Thu</div><div class="day-body"><em>09:00–12:00</em> Supply lines, China contact, SHMH batch logs.<br><em>13:00–16:00</em> Batch-film 3 clips, queue content in Canva AI.</div></div>
+      <div class="day-card"><div class="day-name">Fri</div><div class="day-body">Studio day. 3 treatments — 09:30 / 12:30 / 15:30 — plus in-person product cross-sales.</div></div>
+      <div class="day-card"><div class="day-name">Sat</div><div class="day-body">Studio day. 3 treatments — 09:30 / 12:30 / 15:30.<br><em>£510/week</em> from treatments alone.</div></div>
+      <div class="day-card rest"><div class="day-name">Sun</div><div class="day-body">System reset.<br><em>Calendar blacked out.</em> Absolute rest.</div></div>
+    </div>
+  </section>
+
+  <!-- SCRIPTS -->
+  <section class="panel" id="scripts">
+    <h2 class="section-title">Automation & client scripts</h2>
+    <p class="section-note">Tap any line to expand what it covers.</p>
+    <div id="accordion"></div>
+  </section>
+
+</main>
+
+<footer>Aura Nyame Clinical Hair Wellness Ltd — internal planning reference</footer>
+
+<script>
+  // Tabs
+  const tabs = document.querySelectorAll('.tab');
+  const panels = document.querySelectorAll('.panel');
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.panel).classList.add('active');
+    });
+  });
+
+  // Compliance checklist
+  const items = document.querySelectorAll('#compliance-list li');
+  const countEl = document.getElementById('compliance-count');
+  const fillEl = document.getElementById('compliance-fill');
+  function updateProgress(){
+    const done = document.querySelectorAll('#compliance-list li.done').length;
+    countEl.textContent = done + ' / ' + items.length;
+    fillEl.style.width = (done / items.length * 100) + '%';
+  }
+  items.forEach(li => li.addEventListener('click', () => { li.classList.toggle('done'); updateProgress(); }));
+
+  // Scripts accordion
+  const scripts = [
+    { title: 'SHMH manufacturing outreach', body: 'A professional email requesting low-MOQ anhydrous run details, component assembly rules, lead times, and pro-rated CPSR submission fees.' },
+    { title: 'China supplier RFQ', body: 'Request for quote covering 50ml amber glass with bamboo droppers — sample box terms, logo screen-printing limits, and plastic inner collar verification.' },
+    { title: 'Wholesale oil supply agreement', body: 'Bilateral legal template protecting the raw unrefined baobab supply chain from Ghanaian cooperatives, binding them to agreed price limits and CPSR criteria.' },
+    { title: 'TikTok Shop content script', body: 'A 60-second native video using a clinical midwife hook to debunk heavy-grease styling myths, converting viewers through the in-app basket.' },
+    { title: 'ManyChat "MAMA" DM sequence', body: 'Comment the word MAMA on a Reel or Story to trigger a free Postpartum Hair Guide download link, followed 24 hours later by an open booking-calendar link.' },
+    { title: 'Automated SMS reminders', body: 'A four-tier sequence: booking confirmation, 48-hour prep reminder, 24-hour checklist, and a post-treatment thank-you with a Shopify link.' },
+    { title: 'Client intake & onboarding form', body: 'Structured intake screening gestation weeks, postpartum milestones, thyroid or medical history, hair profile, and a liability waiver.' },
+    { title: 'Pricing objection handling', body: 'A playbook using clinical, medical-grade authority to reframe treatment pricing against generic salon washes.' },
+  ];
+  const acc = document.getElementById('accordion');
+  scripts.forEach((s) => {
+    const item = document.createElement('div');
+    item.className = 'accordion-item';
+    item.innerHTML = `<div class="accordion-head"><span>${s.title}</span><span class="chevron">▾</span></div><div class="accordion-body"><div class="accordion-body-inner">${s.body}</div></div>`;
+    item.querySelector('.accordion-head').addEventListener('click', () => item.classList.toggle('open'));
+    acc.appendChild(item);
+  });
+</script>
+
+</body>
+</html>
